@@ -104,109 +104,11 @@
     max-width: 56ch;
   }
 
-  /* Live 100-line browser classification demo */
-  .demo {
-    border-top: 1px solid var(--rule);
-    padding-top: 28px;
-  }
-
-  .demo-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 18px;
-  }
-
-  .demo-title {
-    font-family: var(--mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-  }
-
-  .run-btn {
-    background: var(--ink);
-    color: var(--bg);
-    border: 1px solid var(--ink);
-    font-family: var(--mono);
-    font-size: 11px;
-    padding: 6px 12px;
-    cursor: pointer;
-    letter-spacing: 0.03em;
-  }
-
-  .run-btn:hover {
-    background: transparent;
-    color: var(--ink);
-  }
-
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    padding: 14px 0;
-    border-top: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-    margin-bottom: 16px;
-  }
-
-  .stat-k {
-    display: block;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--muted);
-    margin-bottom: 2px;
-  }
-
-  .stat-v {
-    font-family: var(--mono);
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .matrix {
+  .coming-soon {
     font-family: var(--mono);
     font-size: 12px;
-    line-height: 1.5;
-    letter-spacing: 6px;
-    color: var(--ink);
-    margin-bottom: 16px;
-    user-select: none;
-    white-space: pre;
-  }
-
-  .trace {
-    font-family: var(--mono);
-    font-size: 11px;
     color: var(--muted);
-    line-height: 1.75;
-  }
-
-  .trace-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 5px 0;
-    border-top: 1px solid var(--rule);
-  }
-
-  .trace-row strong {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  .trace-meta {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--rule);
-  }
-
-  @media (max-width: 560px) {
-    .stats { grid-template-columns: repeat(2, 1fr); }
+    margin-top: 28px;
   }
 
   footer {
@@ -251,22 +153,7 @@
       Large language models focus on output—generating text one token at a time. Distilled micro decision models focus on understanding: they do not generate language or need generative AI assistance. Instead, they classify errors and resolve ambiguity directly in context, making it possible to place furigana on any Japanese kanji with near-100% accuracy and process entire books in seconds.
     </p>
 
-    <div class="demo">
-      <div class="demo-head">
-        <span class="demo-title">In-Browser 100-Line Classification</span>
-        <button class="run-btn" id="run-batch" type="button">Run 100 lines</button>
-      </div>
-
-      <div class="stats">
-        <div><span class="stat-k">Lines</span><span class="stat-v" id="st-lines">0 / 100</span></div>
-        <div><span class="stat-k">Accuracy</span><span class="stat-v" id="st-acc">—</span></div>
-        <div><span class="stat-k">Elapsed</span><span class="stat-v" id="st-time">—</span></div>
-        <div><span class="stat-k">Generated</span><span class="stat-v">0 tokens</span></div>
-      </div>
-
-      <div class="matrix" id="matrix" aria-label="100-line classification grid"></div>
-      <div class="trace" id="trace"></div>
-    </div>
+    <p class="coming-soon">coming soon 🤗</p>
   </main>
 
   <footer>
@@ -418,118 +305,6 @@
 
   renderHero();
   if (!reducedMotion) requestAnimationFrame(tickHero);
-
-  /* ---------- In-Browser 100-Line Decision Classifier ---------- */
-  // Compact distilled context-window classifier running locally in JS
-  // without generative AI or exposing unreleased model weights.
-  const TEMPLATES = [
-    { before: "They left ", target: "[their/there]", after: " coats by the door.", gold: "their",
-      cands: [{ v: "their", b: 0.4, r: ["coats", "books", "names", "seats"] }, { v: "there", b: 0.2, l: ["over", "out"] }] },
-    { before: "Put the box over ", target: "[their/there]", after: " on the shelf.", gold: "there",
-      cands: [{ v: "their", b: 0.4, r: ["coats", "books"] }, { v: "there", b: 0.2, l: ["over", "right", "up"] }] },
-    { before: "The system lost ", target: "[its/it's]", after: " connection briefly.", gold: "its",
-      cands: [{ v: "its", b: 0.3, r: ["connection", "state", "place", "value"] }, { v: "it's", b: 0.2, r: ["ready", "clear", "working"] }] },
-    { before: "Check if ", target: "[its/it's]", after: " ready to deploy.", gold: "it's",
-      cands: [{ v: "its", b: 0.3, r: ["connection", "state"] }, { v: "it's", b: 0.2, r: ["ready", "clear", "working", "done"] }] },
-    { before: "The data ", target: "[is/are]", after: " consistent across runs.", gold: "is",
-      cands: [{ v: "is", b: 0.4, l: ["data", "model", "result"] }, { v: "are", b: 0.3, l: ["results", "models", "spans"] }] },
-    { before: "All five models ", target: "[is/are]", after: " quantized to INT8.", gold: "are",
-      cands: [{ v: "is", b: 0.4, l: ["model", "result"] }, { v: "are", b: 0.3, l: ["models", "results", "spans", "lines"] }] },
-    { before: "She will ", target: "[accept/except]", after: " the final draft.", gold: "accept",
-      cands: [{ v: "accept", b: 0.3, l: ["will", "can", "to"] }, { v: "except", b: 0.2, l: ["all", "none", "everyone"] }] },
-    { before: "Everyone ", target: "[accept/except]", after: " the reviewer agreed.", gold: "except",
-      cands: [{ v: "accept", b: 0.3, l: ["will", "can"] }, { v: "except", b: 0.2, l: ["everyone", "all", "nobody"] }] },
-    { before: "The change had a ", target: "[effect/affect]", after: " on latency.", gold: "effect",
-      cands: [{ v: "effect", b: 0.3, l: ["a", "an", "the", "no"] }, { v: "affect", b: 0.2, l: ["will", "can", "not"] }] },
-    { before: "Noise can ", target: "[effect/affect]", after: " calibration scores.", gold: "affect",
-      cands: [{ v: "effect", b: 0.3, l: ["a", "the", "no"] }, { v: "affect", b: 0.2, l: ["can", "will", "may"] }] }
-  ];
-
-  // Build 100 deterministic test lines (including 2 genuinely ambiguous edge cases)
-  const CORPUS_100 = Array.from({ length: 100 }, (_, i) => {
-    const base = TEMPLATES[i % TEMPLATES.length];
-    if (i === 37) {
-      return {
-        id: i + 1,
-        before: "The committee ", target: "[is/are]", after: " divided on it.",
-        gold: "are",
-        cands: [{ v: "is", b: 0.6, l: ["committee"] }, { v: "are", b: 0.2, l: ["members"] }]
-      };
-    }
-    if (i === 82) {
-      return {
-        id: i + 1,
-        before: "Nothing ", target: "[effect/affect]", after: " the baseline.",
-        gold: "effected",
-        cands: [{ v: "affect", b: 0.5, l: ["can"] }, { v: "effect", b: 0.2, l: ["a"] }]
-      };
-    }
-    return { id: i + 1, ...base };
-  });
-
-  function softmax(xs) {
-    const m = Math.max(...xs);
-    const e = xs.map(v => Math.exp(v - m));
-    const s = e.reduce((a, b) => a + b, 0);
-    return e.map(v => v / s);
-  }
-
-  function classifyLine(line) {
-    const leftWords = line.before.toLowerCase().trim().split(/\s+/);
-    const rightWords = line.after.toLowerCase().trim().split(/\s+/);
-    const logits = line.cands.map(c => {
-      let s = c.b;
-      if (c.l) for (const w of c.l) if (leftWords.includes(w)) s += 3.8;
-      if (c.r) for (const w of c.r) if (rightWords.includes(w)) s += 3.8;
-      return s;
-    });
-    const probs = softmax(logits);
-    let best = 0;
-    for (let k = 1; k < probs.length; k++) if (probs[k] > probs[best]) best = k;
-    return {
-      pred: line.cands[best].v,
-      conf: probs[best],
-      ok: line.cands[best].v === line.gold
-    };
-  }
-
-  const stLines = document.getElementById("st-lines");
-  const stAcc = document.getElementById("st-acc");
-  const stTime = document.getElementById("st-time");
-  const matrixEl = document.getElementById("matrix");
-  const traceEl = document.getElementById("trace");
-  const runBtn = document.getElementById("run-batch");
-
-  function runBatch() {
-    const t0 = performance.now();
-    const results = CORPUS_100.map(classifyLine);
-    const dt = performance.now() - t0;
-
-    let correct = 0;
-    let grid = "";
-    for (let i = 0; i < results.length; i++) {
-      if (results[i].ok) correct++;
-      grid += results[i].ok ? "#" : "×";
-      grid += (i % 20 === 19) ? "\n" : "";
-    }
-
-    stLines.textContent = `${results.length} / 100`;
-    stAcc.textContent = `${((correct / results.length) * 100).toFixed(1)}%`;
-    stTime.textContent = `${dt.toFixed(2)} ms`;
-    matrixEl.textContent = grid.trimEnd();
-
-    const samples = [0, 3, 5, 37].map(idx => {
-      const line = CORPUS_100[idx];
-      const res = results[idx];
-      const mark = res.ok ? "ok" : "miss";
-      return `<div class="trace-row"><span>[${String(line.id).padStart(3, "0")}] ${line.before}<strong>${res.pred}</strong>${line.after}</span><span>${(res.conf * 100).toFixed(1)}% · ${mark}</span></div>`;
-    });
-    samples.push(`<div class="trace-meta">Full 70M INT8 CPU model (unreleased): 98.08% on 8,000 held-out ambiguous spans · 2.13 ms/line · 476 lines/sec.</div>`);
-    traceEl.innerHTML = samples.join("");
-  }
-
-  runBtn.addEventListener("click", runBatch);
-  runBatch();
 })();
 </script>
 </body>
