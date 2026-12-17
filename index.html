@@ -176,6 +176,7 @@
     color: var(--ink);
     margin-bottom: 16px;
     user-select: none;
+    white-space: pre;
   }
 
   .trace {
@@ -474,12 +475,12 @@
   }
 
   function classifyLine(line) {
-    const left = line.before.toLowerCase();
-    const right = line.after.toLowerCase();
+    const leftWords = line.before.toLowerCase().trim().split(/\s+/);
+    const rightWords = line.after.toLowerCase().trim().split(/\s+/);
     const logits = line.cands.map(c => {
       let s = c.b;
-      if (c.l) for (const w of c.l) if (left.includes(w)) s += 3.8;
-      if (c.r) for (const w of c.r) if (right.includes(w)) s += 3.8;
+      if (c.l) for (const w of c.l) if (leftWords.includes(w)) s += 3.8;
+      if (c.r) for (const w of c.r) if (rightWords.includes(w)) s += 3.8;
       return s;
     });
     const probs = softmax(logits);
@@ -509,7 +510,7 @@
     for (let i = 0; i < results.length; i++) {
       if (results[i].ok) correct++;
       grid += results[i].ok ? "#" : "×";
-      grid += (i % 10 === 9) ? "\n" : "";
+      grid += (i % 20 === 19) ? "\n" : "";
     }
 
     stLines.textContent = `${results.length} / 100`;
