@@ -170,7 +170,26 @@
     font-family: var(--mono);
     font-size: 11px;
     color: var(--muted);
-    line-height: 1.7;
+    line-height: 1.8;
+  }
+
+  .trace-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .trace-row strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .trace-meta {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--rule);
   }
 
   footer {
@@ -234,9 +253,9 @@
   </main>
 
   <footer>
-    <span>research in progress</span>
+    <span>Research by AI Slop Inc.</span>
     <div class="links">
-      <a href="mailto:hello@agenticlinguistics.com">hello@agenticlinguistics.com</a>
+      <a href="mailto:rob@aislopinc.com">rob@aislopinc.com</a>
       <a href="https://github.com/robbygat/AgenticLinguistics">GitHub</a>
     </div>
   </footer>
@@ -492,19 +511,20 @@
       const leftCtx = text.slice(Math.max(0, i - 6), i);
       const rightCtx = text.slice(i + matched.length, i + matched.length + 6);
       const entry = LEXICON[matched];
+      let reason = "prior";
 
       const logits = entry.cands.map(c => {
         let s = c.bias;
         if (c.right) {
           for (const pat of c.right) {
-            if (rightCtx.startsWith(pat)) s += 4.2;
-            else if (rightCtx.includes(pat)) s += 2.4;
+            if (rightCtx.startsWith(pat)) { s += 4.2; reason = `+${pat}`; }
+            else if (rightCtx.includes(pat)) { s += 2.4; reason = `+${pat}`; }
           }
         }
         if (c.left) {
           for (const pat of c.left) {
-            if (leftCtx.endsWith(pat)) s += 4.2;
-            else if (leftCtx.includes(pat)) s += 2.4;
+            if (leftCtx.endsWith(pat)) { s += 4.2; reason = `${pat}+`; }
+            else if (leftCtx.includes(pat)) { s += 2.4; reason = `${pat}+`; }
           }
         }
         return s;
@@ -523,7 +543,7 @@
         decisions.push({
           surface: matched,
           chosen: chosen.r,
-          prob: probs[bestIdx],
+          reason,
           alts: entry.cands.map((c, idx) => `${c.r} ${(probs[idx] * 100).toFixed(0)}%`).join(" · ")
         });
       }
@@ -558,9 +578,17 @@
       }
     }
 
-    const lines = decisions.map(d => `${d.surface} → ${d.chosen} (${d.alts})`);
-    lines.push(`${tokens.length} spans · ${dt.toFixed(2)} ms · 0 tokens generated`);
-    trace.innerHTML = lines.join("<br>");
+    trace.innerHTML = "";
+    for (const d of decisions) {
+      const row = document.createElement("div");
+      row.className = "trace-row";
+      row.innerHTML = `<span><strong>${d.surface}</strong> → ${d.chosen} (${d.reason})</span><span>${d.alts}</span>`;
+      trace.appendChild(row);
+    }
+    const meta = document.createElement("div");
+    meta.className = "trace-meta";
+    meta.textContent = `${tokens.length} spans classified · ${dt.toFixed(2)} ms · 0 tokens generated`;
+    trace.appendChild(meta);
   }
 
   input.addEventListener("input", () => {
